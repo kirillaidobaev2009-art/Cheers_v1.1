@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cheers Messenger</title>
+<style>
+  :root {
+    --bg-main: #ffffff;
+    --bg-sec: #f1f5f9;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-sub: #64748b;
+    --border-col: #e2e8f0;
+    --bubble-other: #ffffff;
+    --b-me: linear-gradient(135deg, #2563eb, #7c3aed);
+    --b-txt: #ffffff;
+    --c-bg: #eef2ff;
+    --accent: #2563eb;
+  }
+  body.dark {
+    --bg-main: #0f172a;
+    --bg-sec: #1e293b;
+    --bg-card: #1e293b;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --border-col: #334155;
+    --bubble-other: #1e293b;
+    --c-bg: #0b1120;
+    --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e1b4b, #090d16); height: 100dvh; display: flex; justify-content: center; overflow: hidden; }
+  .app { width: 100%; max-width: 500px; height: 100dvh; background: var(--bg-main); color: var(--text-main); display: flex; flex-direction: column; position: relative; box-shadow: 0 15px 50px rgba(0,0,0,0.45); }
+
+  .auth { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px; background: var(--bg-main); }
+  .logo { width: 76px; height: 76px; border-radius: 24px; background: linear-gradient(135deg, #2563eb, #7c3aed, #ec4899); color: #fff; font-size: 38px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35); }
+  .inp { width: 100%; padding: 13px 16px; border: 1px solid var(--border-col); border-radius: 14px; font-size: 15px; background: var(--bg-sec); color: var(--text-main); outline: none; margin-bottom: 10px; }
+  .inp:focus { border-color: var(--accent); }
+  .btn { width: 100%; padding: 13px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; transition: 0.15s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-b { background: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; }
+  .btn-g { background: var(--bg-sec); color: var(--text-main); }
+  .btn-r { background: #fee2e2; color: #dc2626; }
+  .st-txt { text-align: center; font-size: 13px; margin-top: 12px; min-height: 18px; color: #ef4444; font-weight: 500; }
+
+  .hdr { background: var(--bg-main); border-bottom: 1px solid var(--border-col); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; z-index: 10; }
+  .h-l { display: flex; align-items: center; gap: 10px; cursor: pointer; overflow: hidden; flex: 1; }
+  .back { background: none; border: none; color: var(--accent); font-size: 24px; font-weight: 700; cursor: pointer; display: none; padding-right: 4px; }
+  .ic-btn { width: 36px; height: 36px; border-radius: 12px; background: var(--bg-sec); color: var(--text-main); border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  .av { width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; text-transform: uppercase; overflow: hidden; flex-shrink: 0; }
+  .av img { width: 100%; height: 100%; object-fit: cover; }
+  .av-sm { width: 38px; height: 38px; border-radius: 13px; font-size: 15px; }
+  .av-lg { width: 84px; height: 84px; border-radius: 26px; font-size: 32px; margin: 0 auto 10px; border: 3px solid var(--accent); }
+
+  .v-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 900; margin-left: 5px; flex-shrink: 0; }
+  .v-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+  .v-blue { background: #2563eb; color: #fff; }
+  .dev-title { color: #2563eb; font-size: 12px; font-weight: 700; letter-spacing: 0.2px; margin-top: 2px; }
+  body.dark .dev-title { color: #60a5fa; }
+
+  .stories-bar { display: flex; gap: 12px; padding: 12px 14px; overflow-x: auto; border-bottom: 1px solid var(--border-col); background: var(--bg-main); flex-shrink: 0; }
+  .stories-bar::-webkit-scrollbar { display: none; }
+  .st-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; width: 62px; flex-shrink: 0; }
+  .st-ring { width: 56px; height: 56px; border-radius: 20px; padding: 2px; background: linear-gradient(45deg, #f59e0b, #ef4444, #ec4899, #8b5cf6); display: flex; align-items: center; justify-content: center; }
+  .st-ring.add { background: var(--border-col); }
+  .st-inner { width: 100%; height: 100%; border-radius: 18px; border: 2px solid var(--bg-main); background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; }
+  .st-inner img { width: 100%; height: 100%; object-fit: cover; }
+  .st-name { font-size: 11px; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60px; }
+
+  .chats { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .s-bar { padding: 10px 14px; display: flex; gap: 8px; }
+  .s-bar input { flex: 1; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-col); background: var(--bg-sec); color: var(--text-main); font-size: 14px; outline: none; }
+  .s-bar button { background: var(--accent); color: #fff; border: none; padding: 0 16px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .c-list { flex: 1; overflow-y: auto; padding: 4px 0; }
+  .c-item { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border-radius: 16px; margin: 3px 10px; transition: 0.15s; }
+  .c-item:hover { background: var(--bg-sec); }
+  .c-left { display: flex; align-items: center; gap: 12px; overflow: hidden; flex: 1; }
+  .badge-type { font-size: 10px; background: rgba(37, 99, 235, 0.12); color: var(--accent); padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-left: 6px; }
+  .unread-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; min-width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+
+  .streak-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 10px; margin-left: 6px; background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+  .streak-hot { background: #fef2f2; color: #dc2626; border-color: #fecaca; box-shadow: 0 0 8px rgba(239, 68, 68, 0.25); }
+  .streak-legend { background: #f3e8ff; color: #9333ea; border-color: #e9d5ff; box-shadow: 0 0 10px rgba(168, 85, 247, 0.35); }
+  body.dark .streak-pill { background: #2c221e; border-color: #5c3a21; }
+  body.dark .streak-hot { background: #3b1d1d; border-color: #7f1d1d; }
+  body.dark .streak-legend { background: #2e1d3b; border-color: #581c87; }
+
+  .pin-bar { background: var(--bg-sec); border-bottom: 1px solid var(--border-col); padding: 7px 14px; display: none; align-items: center; justify-content: space-between; font-size: 12px; z-index: 5; }
+  .pin-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85%; color: var(--text-main); font-weight: 500; }
+
+  .c-view { flex: 1; display: none; flex-direction: column; overflow: hidden; background-color: var(--c-bg); background-image: radial-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px); background-size: 18px 18px; background-position: center; position: relative; }
+  .msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .empty-chat-card { margin: auto; text-align: center; background: var(--bg-card); padding: 24px; border-radius: 20px; border: 1px solid var(--border-col); max-width: 280px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+  .row { display: flex; flex-direction: column; max-width: 82%; position: relative; }
+  .row.me { align-self: flex-end; align-items: flex-end; }
+  .row.other { align-self: flex-start; align-items: flex-start; }
+  .sender-tag { font-size: 11px; font-weight: 700; color: var(--accent); margin: 0 6px 2px; display: flex; align-items: center; }
+
+  .bub-wrap { position: relative; cursor: pointer; }
+  .bub { padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.38; word-wrap: break-word; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .b-me { background: var(--b-me); color: var(--b-txt); border-bottom-right-radius: 5px; }
+  .b-other { background: var(--bubble-other); color: var(--text-main); border-bottom-left-radius: 5px; border: 1px solid var(--border-col); }
+  .rep-quote { font-size: 12px; padding: 5px 8px; border-left: 3px solid rgba(255,255,255,0.85); background: rgba(0,0,0,0.14); border-radius: 8px; margin-bottom: 6px; opacity: 0.92; }
+  .b-other .rep-quote { border-left-color: var(--accent); background: rgba(37, 99, 235, 0.08); }
+
+  .circle-vid { width: 185px; height: 185px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); box-shadow: 0 6px 16px rgba(0,0,0,0.2); background: #000; display: block; cursor: pointer; }
+  .rec-overlay { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.88); z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; }
+  .rec-preview { width: 220px; height: 220px; border-radius: 50%; object-fit: cover; border: 4px solid #ef4444; transform: scaleX(-1); background: #000; }
+
+  .react-badge { background: var(--bg-card); border: 1px solid var(--border-col); border-radius: 12px; padding: 2px 7px; font-size: 13px; box-shadow: 0 2px 5px rgba(0,0,0,0.12); margin-top: -6px; z-index: 2; }
+  .chat-img { max-width: 220px; max-height: 260px; border-radius: 16px; display: block; }
+  audio { height: 36px; max-width: 230px; }
+  .tm { font-size: 10px; color: var(--text-sub); margin-top: 3px; background: var(--bg-main); opacity: 0.85; padding: 1px 6px; border-radius: 6px; }
+
+  .reply-bar { display: none; background: var(--bg-sec); padding: 8px 14px; border-top: 1px solid var(--border-col); justify-content: space-between; align-items: center; font-size: 13px; }
+  .emojis { display: none; background: var(--bg-main); border-top: 1px solid var(--border-col); padding: 10px; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 150px; overflow-y: auto; }
+  .em { font-size: 22px; text-align: center; cursor: pointer; padding: 4px; }
+  .bar { padding: 8px 10px; background: var(--bg-main); display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border-col); }
+  .bar input[type="text"] { flex: 1; padding: 10px 14px; border: 1px solid var(--border-col); background: var(--bg-sec); color: var(--text-main); border-radius: 18px; font-size: 15px; outline: none; min-width: 50px; }
+  .readonly-bar { padding: 14px; background: var(--bg-sec); text-align: center; color: var(--text-sub); font-size: 13px; font-weight: 600; border-top: 1px solid var(--border-col); display: none; }
+  .rec-active { background: #fee2e2 !important; color: #dc2626 !important; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+
+  .modal { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.72); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .m-card { background: var(--bg-card); color: var(--text-main); width: 100%; max-width: 380px; border-radius: 22px; padding: 20px; max-height: 90dvh; overflow-y: auto; border: 1px solid var(--border-col); box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+  .tabs { display: flex; gap: 6px; background: var(--bg-sec); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+  .tab-btn { flex: 1; padding: 8px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; background: transparent; color: var(--text-sub); }
+  .tab-btn.active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .priv-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-sec); border-radius: 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+  .priv-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .admin-box { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 12px; margin-top: 12px; text-align: left; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+  .sw { width: 34px; height: 34px; border-radius: 12px; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; }
+  .bgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .bg-b { height: 50px; border-radius: 12px; cursor: pointer; border: 1px solid var(--border-col); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .member-pill { display: inline-block; background: var(--bg-sec); padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; margin: 3px; }
+  .story-view { position: absolute; inset: 0; background: #000; z-index: 80; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+  .story-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; }
+  .story-top { position: relative; z-index: 2; padding: 16px; background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent); display: flex; justify-content: space-between; align-items: center; }
+  .story-cap { position: relative; z-index: 2; padding: 24px 16px; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); text-align: center; font-size: 16px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot"></div>
+
+<script>
+const DB_URL = "https://" + "chat-dcdd5-default-rtdb" + ".firebaseio.com";
+const EMOJIS = ["😂","❤️","😍","😭","😊","🔥","👍","🥰","😘","🤔","😎","🙄","😴","🥳","🤯","🥺","💀","🤡","✨","💔","🎉","🙏","👀","💯"];
+const REACTS = ["❤️","😂","😮","😢","😡","👍"];
+
+let currentUser = null;
+let activeRoom = null;
+let renderedMsgs = {};
+let profiles = {};
+let storiesData = {};
+let groupsData = {};
+let blocksData = {};
+let presenceData = {};
+let typingData = {};
+let seenCounts = {};
+let hiddenForMe = {};
+let replyState = null;
+let editingKey = null;
+let selectedMsg = null;
+let timer = null;
+let typingTimeout = null;
+let mediaRecorder = null;
+let mediaChunks = [];
+let isRecordingAudio = false;
+let isRecordingVideo = false;
+let vidAutoStop = null;
+
+function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function safeSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+document.addEventListener("DOMContentLoaded", () => {
+  currentUser = safeGet("chat_user") || null;
+  try { seenCounts = JSON.parse(safeGet("seen_counts") || "{}"); } catch (e) { seenCounts = {}; }
+  try { hiddenForMe = JSON.parse(safeGet("hidden_msgs") || "{}"); } catch (e) { hiddenForMe = {}; }
+
+  ensureDeveloperAccount();
+
+  document.getElementById("appRoot").innerHTML = `
+  <div id="authScreen" class="auth">
+    <div class="logo">🥂</div>
+    <h2 style="text-align:center;margin-bottom:4px;font-size:26px;">Cheers Messenger</h2>
+    <p style="text-align:center;color:var(--text-sub);font-size:14px;margin-bottom:24px;">Общайся каждый день и копи огоньки</p>
+    <input type="text" id="lInp" class="inp" placeholder="Твой логин (ник)">
+    <input type="password" id="pInp" class="inp" placeholder="Пароль">
+    <button class="btn btn-b" onclick="doLogin()">Войти в Cheers</button>
+    <button class="btn btn-g" onclick="doReg()">Создать аккаунт</button>
+    <div id="aSt" class="st-txt"></div>
+  </div>
+
+  <div id="mainScreen" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+    <div class="hdr">
+      <div class="h-l" onclick="openRoomInfo()">
+        <button id="backBtn" class="back" onclick="event.stopPropagation();closeChat()">←</button>
+        <div id="hAv" class="av av-sm">?</div>
+        <div style="overflow:hidden;">
+          <div id="hTitle" style="font-weight:700;font-size:16px;display:flex;align-items:center;">Cheers Messenger</div>
+          <div id="hSub" style="font-size:12px;color:var(--text-sub);">● В сети</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="darkBtn" class="ic-btn" onclick="toggleDark()" title="Тёмная тема">🌙</button>
+        <button id="createGrpBtn" class="ic-btn" onclick="showM('createModal')" title="Создать группу/канал">➕</button>
+        <button id="clearChatBtn" class="ic-btn hidden" onclick="showM('clearChoiceModal')" title="Очистить чат">🗑️</button>
+        <button id="themeBtn" class="ic-btn hidden" onclick="showM('tModal')" title="Оформление">🎨</button>
+        <button class="ic-btn" onclick="openMyProf()" title="Профиль">⚙️</button>
+      </div>
+    </div>
+
+    <div id="chatsView" class="chats">
+      <div id="storiesBar" class="stories-bar"></div>
+      <div class="s-bar">
+        <input type="text" id="sInp" placeholder="Поиск по @id, нику или каналу..." onkeydown="if(event.key==='Enter') searchAll()">
+        <button onclick="searchAll()">Найти</button>
+      </div>
+      <div id="sHint" style="padding:0 16px 6px;font-size:12px;color:var(--text-sub);">Нажми на свой профиль сверху или ⚙️ для настроек</div>
+      <div id="cList" class="c-list"></div>
+    </div>
+
+    <div id="chatView" class="c-view">
+      <div id="pinBar" class="pin-bar">
+        <span id="pinText" class="pin-txt"></span>
+        <span onclick="unpinMsg()" style="cursor:pointer;font-weight:700;color:var(--accent);padding-left:8px;">✕</span>
+      </div>
+      <div id="msgs" class="msgs"></div>
+      <div id="emBox" class="emojis"></div>
+      <div id="replyBar" class="reply-bar">
+        <span id="replyText" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <span onclick="cancelReplyOrEdit()" style="cursor:pointer;font-weight:700;color:var(--accent);padding-left:8px;">✕</span>
+      </div>
+      <div id="inputBar" class="bar">
+        <button class="ic-btn" style="background:none;font-size:21px;" onclick="toggleEm()">😊</button>
+        <label class="ic-btn" style="background:none;font-size:19px;cursor:pointer;">📎
+          <input type="file" accept="image/*" style="display:none" onchange="sendPhoto(event)">
+        </label>
+        <input type="text" id="mInp" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendTxt()" oninput="onUserTyping()">
+        <button class="ic-btn" style="background:none;font-size:19px;" onclick="startVideoCircle()" title="Записать кружочек">📹</button>
+        <button id="micBtn" class="ic-btn" style="background:none;font-size:19px;" onclick="toggleVoice()" title="Голосовое">🎤</button>
+        <button class="ic-btn" style="background:none;font-size:20px;color:var(--accent);font-weight:700;" onclick="sendTxt()">➤</button>
+      </div>
+      <div id="readonlyBar" class="readonly-bar"></div>
+    </div>
+  </div>
+
+  <div id="recOverlay" class="rec-overlay hidden">
+    <video id="recVideo" class="rec-preview" autoplay playsinline muted></video>
+    <div style="font-size:14px;font-weight:600;">● Запись кружочка (до 8 сек)...</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-g" style="width:auto;padding:10px 18px;" onclick="cancelVideoCircle()">Отмена</button>
+      <button class="btn btn-b" style="width:auto;padding:10px 18px;background:#ef4444;" onclick="stopVideoCircle()">⏹ Отправить</button>
+    </div>
+  </div>
+
+  <div id="actModal" class="modal hidden" onclick="if(event.target===this) hideM('actModal')">
+    <div class="m-card" style="text-align:center;">
+      <div style="font-size:26px;display:flex;justify-content:space-around;margin-bottom:14px;">
+        ${REACTS.map(r => `<span style="cursor:pointer;" onclick="setReaction('${r}')">${r}</span>`).join("")}
+      </div>
+      <button class="btn btn-g" onclick="triggerReply()">↩️ Ответить</button>
+      <button class="btn btn-g" onclick="triggerPin()">📌 Закрепить в шапке</button>
+      <button id="editMsgBtn" class="btn btn-g" onclick="triggerEdit()">✏️ Изменить текст</button>
+      <button class="btn btn-r" onclick="deleteMsgForMe()">🗑️ Удалить только у меня</button>
+      <button id="delAllMsgBtn" class="btn btn-r" style="background:#dc2626;color:#fff;" onclick="deleteMsgForAll()">💥 Удалить у всех</button>
+      <button class="btn btn-g" onclick="hideM('actModal')">Отмена</button>
+    </div>
+  </div>
+
+  <div id="clearChoiceModal" class="modal hidden" onclick="if(event.target===this) hideM('clearChoiceModal')">
+    <div class="m-card" style="text-align:center;">
+      <h3 style="margin-bottom:8px;">Очистить историю чата?</h3>
+      <p style="font-size:13px;color:var(--text-sub);margin-bottom:14px;">Выбери способ очистки переписки:</p>
+      <button class="btn btn-g" onclick="clearChatForMe()">🧹 Очистить только у меня</button>
+      <button class="btn btn-r" style="background:#dc2626;color:#fff;" onclick="clearChatForAll()">💥 Очистить у двоих (у всех)</button>
+      <button class="btn btn-g" onclick="hideM('clearChoiceModal')">Отмена</button>
+    </div>
+  </div>
+
+  <div id="pModal" class="modal hidden" onclick="if(event.target===this) hideM('pModal')">
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <b>Настройки Cheers</b>
+        <button class="ic-btn" onclick="hideM('pModal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button id="tabProfBtn" class="tab-btn active" onclick="switchSettingsTab('prof')">👤 Профиль</button>
+        <button id="tabPrivBtn" class="tab-btn" onclick="switchSettingsTab('priv')">🔒 Приватность</button>
+      </div>
+      <div id="settingsProfTab">
+        <div id="myAv" class="av av-lg">?</div>
+        <div id="myDevBadgeBox" style="text-align:center;margin-bottom:10px;"></div>
+        <label class="btn btn-g" style="display:block;text-align:center;cursor:pointer;margin-bottom:12px;">📷 Сменить аватарку
+          <input type="file" accept="image/*" style="display:none" onchange="pickAv(event)">
+        </label>
+        <div style="font-size:11px;font-weight:700;color:var(--text-sub);margin-bottom:4px;">УНИКАЛЬНЫЙ ID (@USERNAME)</div>
+        <input type="text" id="handleInp" class="inp" placeholder="@kirill">
+        <div style="font-size:11px;font-weight:700;color:var(--text-sub);margin-bottom:4px;">О СЕБЕ / СТАТУС</div>
+        <input type="text" id="bioInp" class="inp" placeholder="Напиши статус...">
+      </div>
+      <div id="settingsPrivTab" class="hidden">
+        <div class="priv-row"><span>Скрыть статус «В сети»</span><input type="checkbox" id="privHideOnline"></div>
+        <div class="priv-row"><span>Скрыть @id из поиска</span><input type="checkbox" id="privHideSearch"></div>
+        <div class="priv-row"><span>Запретить писать незнакомцам</span><input type="checkbox" id="privOnlyFriends"></div>
+      </div>
+      <button class="btn btn-b" onclick="saveProfAndPrivacy()">Сохранить изменения</button>
+      <button class="btn btn-r" onclick="doLogout()">Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal hidden" onclick="if(event.target===this) hideM('infoModal')">
+    <div class="m-card" style="text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b>Профиль</b>
+        <button class="ic-btn" onclick="hideM('infoModal')">✕</button>
+      </div>
+      <div id="infoAv" class="av av-lg">?</div>
+      <div id="infoName" style="font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;"></div>
+      <div id="infoRank" class="dev-title"></div>
+      <div id="infoHandle" style="font-size:13px;color:var(--text-sub);margin:4px 0 8px;"></div>
+      <div id="infoBio" style="font-size:14px;color:var(--text-main);white-space:pre-line;background:var(--bg-sec);padding:10px;border-radius:12px;"></div>
+
+      <div id="devAdminPanel" class="admin-box hidden">
+        <div style="font-size:11px;font-weight:800;color:#d97706;margin-bottom:6px;">👑 ПАНЕЛЬ РАЗРАБОТЧИКА</div>
+        <select id="adminBadgeSelect" class="inp" style="padding:9px;margin-bottom:8px;">
+          <option value="">Без галочки</option>
+          <option value="gold">🟡 Золотая галочка</option>
+          <option value="blue">🔵 Синяя галочка</option>
+        </select>
+        <input type="text" id="adminRankInp" class="inp" style="padding:9px;margin-bottom:8px;" placeholder="Звание (напр: VIP, Bestie)">
+        <button class="btn btn-b" style="padding:9px;margin:0;" onclick="applyAdminGrant()">Применить статус</button>
+        <div id="adminGrantSt" style="font-size:12px;color:#10b981;margin-top:4px;text-align:center;"></div>
+      </div>
+
+      <div id="groupManageBox" class="hidden" style="margin-top:14px;text-align:left;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px;">УЧАСТНИКИ:</div>
+        <div id="membersListBox" style="margin-bottom:10px;"></div>
+        <div id="addMemberForm">
+          <input type="text" id="newMemberInp" class="inp" placeholder="Ник или @id участника">
+          <button class="btn btn-b" onclick="addMemberToRoom()">Добавить</button>
+          <div id="addMemberSt" class="st-txt"></div>
+        </div>
+      </div>
+
+      <button id="blockBtn" class="btn btn-r hidden" onclick="toggleBlockUser()">🚫 Заблокировать</button>
+      <button class="btn btn-g" onclick="hideM('infoModal');showM('clearChoiceModal')">🗑️ Очистить историю чата</button>
+    </div>
+  </div>
+
+  <div id="addStoryModal" class="modal hidden" onclick="if(event.target===this) hideM('addStoryModal')">
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <b>Новая история (видят все)</b>
+        <button class="ic-btn" onclick="hideM('addStoryModal')">✕</button>
+      </div>
+      <label class="btn btn-g" style="display:block;text-align:center;cursor:pointer;">📸 Выбрать фото
+        <input type="file" accept="image/*" style="display:none" onchange="previewStory(event)">
+      </label>
+      <img id="stPreview" class="hidden" style="width:100%;border-radius:12px;margin:10px 0;max-height:240px;object-fit:contain;">
+      <input type="text" id="stCapInp" class="inp" placeholder="Подпись (необязательно)">
+      <button id="pubStoryBtn" class="btn btn-b" onclick="publishStory()">Опубликовать</button>
+    </div>
+  </div>
+
+  <div id="viewStoryModal" class="story-view hidden">
+    <div class="story-top">
+      <div><b id="vStoryUser"></b> <span id="vStoryTime" style="font-size:12px;opacity:0.8;margin-left:8px;"></span></div>
+      <button class="ic-btn" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="hideM('viewStoryModal')">✕</button>
+    </div>
+    <img id="vStoryImg" class="story-img">
+    <div id="vStoryCap" class="story-cap"></div>
+  </div>
+
+  <div id="createModal" class="modal hidden" onclick="if(event.target===this) hideM('createModal')">
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <b>Создать группу или канал</b>
+        <button class="ic-btn" onclick="hideM('createModal')">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button id="typeGrpBtn" class="btn btn-b" onclick="setCreateType('group')">👥 Группа</button>
+        <button id="typeChnBtn" class="btn btn-g" onclick="setCreateType('channel')">📢 Канал</button>
+      </div>
+      <div id="typeDesc" style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">В группе писать могут все добавленные участники.</div>
+      <input type="text" id="grpNameInp" class="inp" placeholder="Название">
+      <input type="text" id="grpDescInp" class="inp" placeholder="Описание (необязательно)">
+      <input type="text" id="grpMembersInp" class="inp" placeholder="Участники через запятую (ники или @id)">
+      <button class="btn btn-b" onclick="createCommunity()">Создать</button>
+    </div>
+  </div>
+
+  <div id="tModal" class="modal hidden" onclick="if(event.target===this) hideM('tModal')">
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <b>Оформление чата</b>
+        <button class="ic-btn" onclick="hideM('tModal')">✕</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-sub);">ЦВЕТ СООБЩЕНИЙ</div>
+      <div class="swatches">
+        <div class="sw" style="background:linear-gradient(135deg,#2563eb,#7c3aed)" onclick="setBub('linear-gradient(135deg,#2563eb,#7c3aed)','#fff')"></div>
+        <div class="sw" style="background:#10b981" onclick="setBub('#10b981','#fff')"></div>
+        <div class="sw" style="background:#ef4444" onclick="setBub('#ef4444','#fff')"></div>
+        <div class="sw" style="background:#f59e0b" onclick="setBub('#f59e0b','#0f172a')"></div>
+        <div class="sw" style="background:#ec4899" onclick="setBub('#ec4899','#fff')"></div>
+        <div class="sw" style="background:#1e293b" onclick="setBub('#1e293b','#fff')"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-sub);">ОБОИ ЧАТА</div>
+      <div class="bgs">
+        <div class="bg-b" style="background:#eef2ff;color:#0f172a" onclick="setBg('#eef2ff')">Уютный</div>
+        <div class="bg-b" style="background:linear-gradient(135deg,#ffe4ec,#fff0f5);color:#0f172a" onclick="setBg('linear-gradient(135deg,#ffe4ec,#fff0f5)')">Нежный</div>
+        <div class="bg-b" style="background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#fff" onclick="setBg('linear-gradient(135deg,#0f172a,#1e1b4b)')">Ночь</div>
+        <div class="bg-b" style="background:#efeae2;color:#0f172a" onclick="setBg('#efeae2')">Классика</div>
+        <div class="bg-b" style="background:linear-gradient(135deg,#dcfce7,#fef9c3);color:#0f172a" onclick="setBg('linear-gradient(135deg,#dcfce7,#fef9c3)')">Мята</div>
+        <label class="bg-b" style="background:var(--bg-sec);cursor:pointer;">+ Фото
+          <input type="file" accept="image/*" style="display:none" onchange="pickBg(event)">
+        </label>
+      </div>
+    </div>
+  </div>
+  `;
+
+  const emBox = document.getElementById("emBox");
+  EMOJIS.forEach(e => {
+    const s = document.createElement("span");
+    s.className = "em";
+    s.textContent = e;
+    s.onclick = () => { const i = document.getElementById("mInp"); i.value += e; i.focus(); onUserTyping(); };
+    emBox.appendChild(s);
+  });
+
+  if (safeGet("t_bbg")) setBub(safeGet("t_bbg"), safeGet("t_btxt"));
+  if (safeGet("t_cbg")) setBg(safeGet("t_cbg"));
+  if (safeGet("dark_mode") === "1") {
+    document.body.classList.add("dark");
+    document.getElementById("darkBtn").textContent = "☀️";
+  }
+
+  if (currentUser) startApp();
+});
+
+// ================== АККАУНТ РАЗРАБОТЧИКА kirill / 123 ==================
+async function ensureDeveloperAccount() {
+  try {
+    await api("users/kirill", "PUT", "123");
+    const existing = await api("profiles/kirill");
+    const devProf = {
+      ...(existing || {}),
+      handle: existing?.handle || "@kirill",
+      badge: "gold",
+      rank: "Verified developer"
+    };
+    await api("profiles/kirill", "PUT", devProf);
+    profiles["kirill"] = devProf;
+  } catch (e) {}
+}
+
+function getBadgeHtml(username) {
+  const low = (username || "").toLowerCase();
+  const prof = profiles[low] || {};
+  const badge = low === "kirill" ? "gold" : (prof.badge || "");
+  if (badge === "gold") return '<span class="v-badge v-gold" title="Verified">✓</span>';
+  if (badge === "blue") return '<span class="v-badge v-blue" title="Verified">✓</span>';
+  return "";
+}
+
+function getRankText(username) {
+  const low = (username || "").toLowerCase();
+  if (low === "kirill") return "Verified developer";
+  return profiles[low]?.rank || "";
+}
+
+// ================== СЕРИЙЧИКИ ПО ДНЯМ ==================
+function getLocalDateStr(offsetDays = 0) {
+  const d = new Date(Date.now() - offsetDays * 86400000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function calcDayStreak(msgObj) {
+  if (!msgObj) return { days: 0, activeToday: false };
+  const datesSet = new Set();
+  Object.values(msgObj).forEach(m => {
+    if (m && (m.text || m.image || m.audio || m.video)) {
+      datesSet.add(m.date || getLocalDateStr(0));
+    }
+  });
+  if (datesSet.size === 0) return { days: 0, activeToday: false };
+  const today = getLocalDateStr(0);
+  const yesterday = getLocalDateStr(1);
+  const activeToday = datesSet.has(today);
+  if (!activeToday && !datesSet.has(yesterday)) {
+    return { days: 0, activeToday: false };
+  }
+  let streak = 0;
+  let offset = activeToday ? 0 : 1;
+  while (datesSet.has(getLocalDateStr(offset))) {
+    streak++;
+    offset++;
+  }
+  return { days: streak, activeToday };
+}
+
+function getStreakHtml(streak) {
+  if (!streak || streak.days <= 0) return "";
+  let cls = "streak-pill";
+  if (streak.days >= 10) cls += " streak-legend";
+  else if (streak.days >= 3) cls += " streak-hot";
+  const tip = streak.activeToday ? "Огонёк продлён сегодня!" : "Напиши 1 сообщение сегодня, чтобы не потерять огонёк!";
+  const op = streak.activeToday ? "1" : "0.65";
+  return `<span class="${cls}" style="opacity:${op};" title="${tip}">🔥 ${streak.days}</span>`;
+}
+
+// ================== УТИЛИТЫ И ТЕМА ==================
+function toggleDark() {
+  const isDark = document.body.classList.toggle("dark");
+  safeSet("dark_mode", isDark ? "1" : "0");
+  document.getElementById("darkBtn").textContent = isDark ? "☀️" : "🌙";
+  if (!safeGet("t_cbg")) setBg(isDark ? "#0b1120" : "#eef2ff");
+}
+
+function switchSettingsTab(tab) {
+  document.getElementById("tabProfBtn").classList.toggle("active", tab === "prof");
+  document.getElementById("tabPrivBtn").classList.toggle("active", tab === "priv");
+  document.getElementById("settingsProfTab").classList.toggle("hidden", tab !== "prof");
+  document.getElementById("settingsPrivTab").classList.toggle("hidden", tab !== "priv");
+}
+
+function playNotifSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+function toggleEm() {
+  const emBox = document.getElementById("emBox");
+  emBox.style.display = emBox.style.display === "grid" ? "none" : "grid";
+}
+function showM(id) { document.getElementById(id).classList.remove("hidden"); }
+function hideM(id) { document.getElementById(id).classList.add("hidden"); }
+
+function setBub(bg, txt) {
+  document.documentElement.style.setProperty("--b-me", bg);
+  document.documentElement.style.setProperty("--b-txt", txt);
+  safeSet("t_bbg", bg); safeSet("t_btxt", txt);
+}
+function setBg(val) {
+  document.documentElement.style.setProperty("--c-bg", val);
+  safeSet("t_cbg", val);
+}
+
+function compressImg(file, max, q, cb) {
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      let w = img.width, h = img.height;
+      if (w > h && w > max) { h *= max / w; w = max; }
+      else if (h > max) { w *= max / h; h = max; }
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL("image/jpeg", q));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function pickAv(e) {
+  if (!e.target.files[0]) return;
+  compressImg(e.target.files[0], 150, 0.7, async b64 => {
+    const k = currentUser.toLowerCase();
+    profiles[k] = { ...(profiles[k] || {}), avatar: b64 };
+    drawAv(document.getElementById("myAv"), currentUser);
+    if (!activeRoom) drawAv(document.getElementById("hAv"), currentUser);
+    await api(`profiles/${k}/avatar`, "PUT", b64);
+  });
+}
+
+function pickBg(e) {
+  if (!e.target.files[0]) return;
+  compressImg(e.target.files[0], 700, 0.65, b64 => { setBg(`url('${b64}')`); hideM("tModal"); });
+}
+
+function drawAv(el, name, iconOverride = null) {
+  if (iconOverride) { el.innerHTML = iconOverride; return; }
+  const p = profiles[(name || "").toLowerCase()] || {};
+  if (p.avatar) el.innerHTML = `<img src="${p.avatar}">`;
+  else el.textContent = name ? name[0].toUpperCase() : "?";
+}
+
+async function api(path, method = "GET", body = null) {
+  const opts = { method };
+  if (body !== null) {
+    opts.headers = { "Content-Type": "application/json" };
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(`${DB_URL}/${path}.json`, opts);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.json();
+}
+
+// ================== АВТОРИЗАЦИЯ ==================
+async function doLogin() {
+  const u = document.getElementById("lInp").value.trim();
+  const p = document.getElementById("pInp").value.trim();
+  const st = document.getElementById("aSt");
+  if (!u || !p) { st.textContent = "Введи логин и пароль!"; return; }
+  st.style.color = "#2563eb"; st.textContent = "Вход...";
+  try {
+    if (u.toLowerCase() === "kirill" && p === "123") {
+      await ensureDeveloperAccount();
+      currentUser = "kirill";
+      safeSet("chat_user", "kirill");
+      startApp();
+      return;
+    }
+    const saved = await api(`users/${u}`);
+    if (saved === p) { currentUser = u; safeSet("chat_user", u); startApp(); }
+    else { st.style.color = "#ef4444"; st.textContent = "Неверный логин или пароль!"; }
+  } catch (err) { st.style.color = "#ef4444"; st.textContent = "Нет связи с базой!"; }
+}
+
+async function doReg() {
+  const u = document.getElementById("lInp").value.trim();
+  const p = document.getElementById("pInp").value.trim();
+  const st = document.getElementById("aSt");
+  if (!u || !p) { st.textContent = "Заполни поля!"; return; }
+  if (u.toLowerCase() === "kirill") { st.textContent = "Этот ник зарезервирован разработчиком!"; return; }
+  st.style.color = "#2563eb"; st.textContent = "Создание...";
+  try {
+    const ex = await api(`users/${u}`);
+    if (ex !== null) { st.style.color = "#ef4444"; st.textContent = "Ник занят!"; return; }
+    await api(`users/${u}`, "PUT", p);
+    const defHandle = "@" + u.toLowerCase().replace(/[^a-z0-9_]/g, "");
+    await api(`profiles/${u.toLowerCase()}/handle`, "PUT", defHandle);
+    st.style.color = "#10b981"; st.textContent = "Аккаунт создан! Нажми «Войти».";
+  } catch (err) { st.style.color = "#ef4444"; st.textContent = "Нет связи с базой!"; }
+}
+
+function doLogout() {
+  hideM("pModal"); safeRemove("chat_user");
+  currentUser = null; activeRoom = null; clearTimeout(timer);
+  document.getElementById("mainScreen").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
+}
+
+// ================== ПРОФИЛЬ И НАСТРОЙКИ ==================
+function openMyProf() {
+  const k = currentUser.toLowerCase();
+  const prof = profiles[k] || {};
+  drawAv(document.getElementById("myAv"), currentUser);
+  const rank = getRankText(currentUser);
+  document.getElementById("myDevBadgeBox").innerHTML = `<div style="font-weight:700;font-size:16px;display:inline-flex;align-items:center;">${currentUser} ${getBadgeHtml(currentUser)}</div> ${rank ? `${rank}` : ""}`;
+  document.getElementById("handleInp").value = prof.handle || ("@" + k);
+  document.getElementById("bioInp").value = prof.bio || "";
+  document.getElementById("privHideOnline").checked = Boolean(prof.hideOnline);
+  document.getElementById("privHideSearch").checked = Boolean(prof.hideSearch);
+  document.getElementById("privOnlyFriends").checked = Boolean(prof.onlyFriends);
+  switchSettingsTab("prof");
+  showM("pModal");
+}
+
+async function saveProfAndPrivacy() {
+  const k = currentUser.toLowerCase();
+  let rawHandle = document.getElementById("handleInp").value.trim().toLowerCase();
+  if (rawHandle && !rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+  rawHandle = rawHandle.replace(/[^@a-z0-9_]/g, "");
+  if (rawHandle) {
+    for (let [uKey, pVal] of Object.entries(profiles)) {
+      if (uKey !== k && (pVal?.handle || "").toLowerCase() === rawHandle) {
+        alert(`ID ${rawHandle} уже занят!`);
+        return;
+      }
+    }
+  }
+  const bio = document.getElementById("bioInp").value.trim();
+  const hideOnline = document.getElementById("privHideOnline").checked;
+  const hideSearch = document.getElementById("privHideSearch").checked;
+  const onlyFriends = document.getElementById("privOnlyFriends").checked;
+  const updated = {
+    ...(profiles[k] || {}),
+    handle: rawHandle || ("@" + k),
+    bio,
+    hideOnline,
+    hideSearch,
+    onlyFriends
+  };
+  if (k === "kirill") {
+    updated.badge = "gold";
+    updated.rank = "Verified developer";
+  }
+  profiles[k] = updated;
+  await api(`profiles/${k}`, "PUT", updated);
+  hideM("pModal");
+}
+
+// ================== ИНФО О ЧАТЕ И АДМИН-ВЫДАЧА ГАЛОЧЕК ==================
+function openRoomInfo() {
+  if (!activeRoom) { openMyProf(); return; }
+  const grpBox = document.getElementById("groupManageBox");
+  const blkBtn = document.getElementById("blockBtn");
+  const adminPanel = document.getElementById("devAdminPanel");
+  const hEl = document.getElementById("infoHandle");
+  const rEl = document.getElementById("infoRank");
+  if (activeRoom.type === "dm") {
+    grpBox.classList.add("hidden");
+    blkBtn.classList.remove("hidden");
+    const peerLow = activeRoom.title.toLowerCase();
+    const p = profiles[peerLow] || {};
+    drawAv(document.getElementById("infoAv"), activeRoom.title);
+    document.getElementById("infoName").innerHTML = `${activeRoom.title} ${getBadgeHtml(activeRoom.title)}`;
+    rEl.textContent = getRankText(activeRoom.title);
+    hEl.textContent = p.handle || ("@" + peerLow);
+    document.getElementById("infoBio").textContent = p.bio || "Пользователь Cheers Messenger";
+    const iBlocked = Boolean(blocksData?.[currentUser.toLowerCase()]?.[peerLow]);
+    blkBtn.textContent = iBlocked ? "✅ Разблокировать" : "🚫 Заблокировать";
+    blkBtn.className = iBlocked ? "btn btn-b" : "btn btn-r";
+    if (currentUser.toLowerCase() === "kirill") {
+      adminPanel.classList.remove("hidden");
+      document.getElementById("adminBadgeSelect").value = p.badge || "";
+      document.getElementById("adminRankInp").value = p.rank || "";
+      document.getElementById("adminGrantSt").textContent = "";
+    } else {
+      adminPanel.classList.add("hidden");
+    }
+  } else {
+    blkBtn.classList.add("hidden");
+    adminPanel.classList.add("hidden");
+    grpBox.classList.remove("hidden");
+    const roomObj = groupsData[activeRoom.id] || activeRoom;
+    drawAv(document.getElementById("infoAv"), "", roomObj.type === "channel" ? "📢" : "👥");
+    document.getElementById("infoName").textContent = roomObj.title;
+    rEl.textContent = "";
+    hEl.textContent = roomObj.type === "channel" ? "Публичный канал" : "Групповой чат";
+    document.getElementById("infoBio").textContent = (roomObj.desc || "Без описания") + `\nСоздатель: ${roomObj.owner}`;
+    const members = Array.isArray(roomObj.members) ? roomObj.members : [roomObj.owner.toLowerCase()];
+    document.getElementById("membersListBox").innerHTML = members.map(m => `<span class="member-pill">👤 ${m}</span>`).join("");
+    const isOwner = (roomObj.owner || "").toLowerCase() === currentUser.toLowerCase();
+    document.getElementById("addMemberForm").classList.toggle("hidden", !isOwner);
+    document.getElementById("addMemberSt").textContent = "";
+  }
+  showM("infoModal");
+}
+
+async function applyAdminGrant() {
+  if (currentUser.toLowerCase() !== "kirill" || !activeRoom || activeRoom.type !== "dm") return;
+  const peerLow = activeRoom.title.toLowerCase();
+  const badge = document.getElementById("adminBadgeSelect").value;
+  const rank = document.getElementById("adminRankInp").value.trim();
+  const updated = { ...(profiles[peerLow] || {}), badge, rank };
+  profiles[peerLow] = updated;
+  await api(`profiles/${peerLow}`, "PUT", updated);
+  document.getElementById("adminGrantSt").textContent = "Статус и галочка обновлены!";
+  openRoomInfo();
+}
+
+function resolveUserByNickOrHandle(query, usersDict) {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  if (usersDict) {
+    for (let uKey of Object.keys(usersDict)) {
+      if (uKey.toLowerCase() === q) return uKey;
+    }
+  }
+  const qHandle = q.startsWith("@") ? q : "@" + q;
+  for (let [uKey, prof] of Object.entries(profiles)) {
+    if ((prof?.handle || "").toLowerCase() === qHandle) return uKey;
+  }
+  return null;
+}
+
+async function addMemberToRoom() {
+  if (!activeRoom || activeRoom.type === "dm") return;
+  const inp = document.getElementById("newMemberInp");
+  const st = document.getElementById("addMemberSt");
+  const raw = inp.value.trim();
+  if (!raw) return;
+  st.textContent = "Поиск...";
+  try {
+    const users = await api("users");
+    const foundNick = resolveUserByNickOrHandle(raw, users);
+    if (!foundNick) { st.style.color = "#ef4444"; st.textContent = "Пользователь не найден!"; return; }
+    const nick = foundNick.toLowerCase();
+    const roomObj = groupsData[activeRoom.id] || activeRoom;
+    const members = Array.isArray(roomObj.members) ? [...roomObj.members] : [roomObj.owner.toLowerCase()];
+    if (!members.includes(nick)) {
+      members.push(nick);
+      await api(`communities/${activeRoom.id}/members`, "PUT", members);
+      roomObj.members = members;
+      groupsData[activeRoom.id] = roomObj;
+    }
+    inp.value = "";
+    st.style.color = "#10b981";
+    st.textContent = `Участник ${foundNick} добавлен!`;
+    openRoomInfo();
+  } catch (e) { st.style.color = "#ef4444"; st.textContent = "Ошибка сети"; }
+}
+
+async function toggleBlockUser() {
+  if (!activeRoom || activeRoom.type !== "dm") return;
+  const meLow = currentUser.toLowerCase();
+  const peerLow = activeRoom.title.toLowerCase();
+  const iBlocked = Boolean(blocksData?.[meLow]?.[peerLow]);
+  try {
+    if (iBlocked) {
+      await api(`blocks/${meLow}/${peerLow}`, "DELETE");
+      if (blocksData[meLow]) delete blocksData[meLow][peerLow];
+    } else {
+      await api(`blocks/${meLow}/${peerLow}`, "PUT", true);
+      if (!blocksData[meLow]) blocksData[meLow] = {};
+      blocksData[meLow][peerLow] = true;
+    }
+    openRoomInfo();
+    updateInputPermissions();
+  } catch (e) { alert("Ошибка блокировки"); }
+}
+
+function deleteMsgForMe() {
+  hideM("actModal");
+  if (!activeRoom || !selectedMsg) return;
+  if (!hiddenForMe[activeRoom.id]) hiddenForMe[activeRoom.id] = {};
+  hiddenForMe[activeRoom.id][selectedMsg.key] = true;
+  safeSet("hidden_msgs", JSON.stringify(hiddenForMe));
+  const rowEl = document.getElementById("row_" + selectedMsg.key);
+  if (rowEl) rowEl.remove();
+}
+
+async function deleteMsgForAll() {
+  hideM("actModal");
+  if (!activeRoom || !selectedMsg) return;
+  await api(`${getDbMsgPath()}/${selectedMsg.key}`, "DELETE");
+  const rowEl = document.getElementById("row_" + selectedMsg.key);
+  if (rowEl) rowEl.remove();
+  delete renderedMsgs[selectedMsg.key];
+}
+
+function clearChatForMe() {
+  hideM("clearChoiceModal");
+  if (!activeRoom) return;
+  if (!hiddenForMe[activeRoom.id]) hiddenForMe[activeRoom.id] = {};
+  Object.keys(renderedMsgs).forEach(k => { hiddenForMe[activeRoom.id][k] = true; });
+  safeSet("hidden_msgs", JSON.stringify(hiddenForMe));
+  document.getElementById("msgs").innerHTML = "";
+}
+
+async function clearChatForAll() {
+  hideM("clearChoiceModal");
+  if (!activeRoom) return;
+  await api(getDbMsgPath(), "DELETE");
+  renderedMsgs = {};
+  document.getElementById("msgs").innerHTML = "";
+}
+
+// ================== ГРУППЫ, КАНАЛЫ, STORIES, ДЕЙСТВИЯ ==================
+let createType = "group";
+function setCreateType(t) {
+  createType = t;
+  document.getElementById("typeGrpBtn").className = t === "group" ? "btn btn-b" : "btn btn-g";
+  document.getElementById("typeChnBtn").className = t === "channel" ? "btn btn-b" : "btn btn-g";
+  document.getElementById("typeDesc").textContent = t === "group"
+    ? "В группе писать могут все добавленные участники."
+    : "В канале писать может только создатель, остальные читают и ставят реакции.";
+}
+
+async function createCommunity() {
+  const title = document.getElementById("grpNameInp").value.trim();
+  const desc = document.getElementById("grpDescInp").value.trim();
+  const rawMems = document.getElementById("grpMembersInp").value.trim();
+  if (!title) { alert("Введи название!"); return; }
+  const users = await api("users").catch(() => ({}));
+  const membersSet = new Set([currentUser.toLowerCase()]);
+  if (rawMems) {
+    rawMems.split(",").forEach(m => {
+      const resolved = resolveUserByNickOrHandle(m, users);
+      if (resolved) membersSet.add(resolved.toLowerCase());
+    });
+  }
+  const id = "room_" + Date.now();
+  const data = { id, type: createType, title, desc, owner: currentUser, members: Array.from(membersSet) };
+  try {
+    await api(`communities/${id}`, "PUT", data);
+    document.getElementById("grpNameInp").value = "";
+    document.getElementById("grpDescInp").value = "";
+    document.getElementById("grpMembersInp").value = "";
+    hideM("createModal");
+    groupsData[id] = data;
+    renderCommunitiesList();
+    openRoom(data);
+  } catch (e) { alert("Ошибка создания"); }
+}
+
+let pendingStoryImg = null;
+function openAddStory() {
+  pendingStoryImg = null;
+  document.getElementById("stPreview").classList.add("hidden");
+  document.getElementById("stCapInp").value = "";
+  showM("addStoryModal");
+}
+function previewStory(e) {
+  if (!e.target.files[0]) return;
+  compressImg(e.target.files[0], 700, 0.75, b64 => {
+    pendingStoryImg = b64;
+    const img = document.getElementById("stPreview");
+    img.src = b64; img.classList.remove("hidden");
+  });
+}
+async function publishStory() {
+  if (!pendingStoryImg) { alert("Сначала выбери фото!"); return; }
+  const cap = document.getElementById("stCapInp").value.trim();
+  const btn = document.getElementById("pubStoryBtn");
+  btn.disabled = true; btn.textContent = "Загрузка...";
+  try {
+    await api(`stories/${currentUser.toLowerCase()}`, "PUT", {
+      user: currentUser, image: pendingStoryImg, caption: cap, time: getTime(), ts: Date.now()
+    });
+    hideM("addStoryModal");
+  } catch (e) { alert("Ошибка публикации"); }
+  finally { btn.disabled = false; btn.textContent = "Опубликовать"; }
+}
+function renderStoriesBar() {
+  const bar = document.getElementById("storiesBar");
+  bar.innerHTML = `<div class="st-item" onclick="openAddStory()"><div class="st-ring add"><div class="st-inner" style="background:var(--bg-sec);color:var(--accent);font-size:24px;">+</div></div><div class="st-name">История</div></div>`;
+  const now = Date.now();
+  Object.values(storiesData || {}).forEach(st => {
+    if (st && st.image && (now - (st.ts || 0) < 86400000)) {
+      const div = document.createElement("div"); div.className = "st-item";
+      div.onclick = () => {
+        document.getElementById("vStoryImg").src = st.image;
+        document.getElementById("vStoryUser").innerHTML = `${st.user} ${getBadgeHtml(st.user)}`;
+        document.getElementById("vStoryTime").textContent = st.time || "";
+        document.getElementById("vStoryCap").textContent = st.caption || "";
+        showM("viewStoryModal");
+      };
+      const prof = profiles[(st.user || "").toLowerCase()] || {};
+      const inner = prof.avatar ? `<img src="${prof.avatar}">` : (st.user || "?")[0].toUpperCase();
+      div.innerHTML = `<div class="st-ring"><div class="st-inner">${inner}</div></div><div class="st-name">${st.user}</div>`;
+      bar.appendChild(div);
+    }
+  });
+}
+
+function openMsgActions(key, msgObj) {
+  selectedMsg = { key, ...msgObj };
+  const isMyMsg = (msgObj.sender || "").toLowerCase() === currentUser.toLowerCase();
+  const isText = Boolean(msgObj.text);
+  document.getElementById("editMsgBtn").classList.toggle("hidden", !(isMyMsg && isText));
+  document.getElementById("delAllMsgBtn").classList.toggle("hidden", !isMyMsg);
+  showM("actModal");
+}
+function getDbMsgPath() {
+  if (!activeRoom) return "";
+  return activeRoom.type === "dm" ? `private_chats/${activeRoom.id}` : `community_msgs/${activeRoom.id}`;
+}
+async function setReaction(emoji) {
+  hideM("actModal");
+  if (!activeRoom || !selectedMsg) return;
+  await api(`${getDbMsgPath()}/${selectedMsg.key}/reaction`, "PUT", emoji);
+}
+function triggerReply() {
+  hideM("actModal");
+  if (!selectedMsg) return;
+  editingKey = null;
+  const preview = selectedMsg.text ? selectedMsg.text : (selectedMsg.image ? "[Фото]" : (selectedMsg.video ? "[Кружочек]" : "[Голосовое]"));
+  replyState = preview;
+  document.getElementById("replyText").textContent = "↩️ Ответ на: " + preview;
+  document.getElementById("replyBar").style.display = "flex";
+  document.getElementById("mInp").focus();
+}
+function triggerEdit() {
+  hideM("actModal");
+  if (!selectedMsg || !selectedMsg.text) return;
+  replyState = null;
+  editingKey = selectedMsg.key;
+  document.getElementById("replyText").textContent = "✏️ Редактирование сообщения";
+  document.getElementById("replyBar").style.display = "flex";
+  const inp = document.getElementById("mInp");
+  inp.value = selectedMsg.text;
+  inp.focus();
+}
+async function triggerPin() {
+  hideM("actModal");
+  if (!activeRoom || !selectedMsg) return;
+  const preview = selectedMsg.text ? selectedMsg.text : (selectedMsg.image ? "📷 Фото" : (selectedMsg.video ? "📹 Кружочек" : "🎤 Голосовое"));
+  await api(`pinned/${activeRoom.id}`, "PUT", { text: preview, sender: selectedMsg.sender });
+}
+async function unpinMsg() {
+  if (!activeRoom) return;
+  await api(`pinned/${activeRoom.id}`, "DELETE");
+  document.getElementById("pinBar").style.display = "none";
+}
+function cancelReplyOrEdit() {
+  replyState = null;
+  editingKey = null;
+  document.getElementById("replyBar").style.display = "none";
+  document.getElementById("mInp").value = "";
+}
+function onUserTyping() {
+  if (!activeRoom || !currentUser) return;
+  api(`typing/${activeRoom.id}/${currentUser.toLowerCase()}`, "PUT", Date.now()).catch(() => {});
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    api(`typing/${activeRoom.id}/${currentUser.toLowerCase()}`, "DELETE").catch(() => {});
+  }, 3000);
+}
+
+// ================== НАВИГАЦИЯ И СПИСКИ ==================
+function startApp() {
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("mainScreen").classList.remove("hidden");
+  document.getElementById("cList").innerHTML = "";
+  closeChat();
+  loop();
+}
+
+function addDmContact(name, unreadCount = 0, streak = null) {
+  const meLow = currentUser.toLowerCase();
+  if (!name || name.toLowerCase() === meLow) return;
+  const k = "dm_" + name.toLowerCase();
+  const p = profiles[name.toLowerCase()] || {};
+  let el = document.getElementById(k);
+  if (!el) {
+    el = document.createElement("div"); el.id = k; el.className = "c-item";
+    const roomId = [meLow, name.toLowerCase()].sort().join("__");
+    el.onclick = () => openRoom({ type: "dm", id: roomId, title: name });
+    el.innerHTML = `<div class="c-left"><div id="av_${k}" class="av"></div><div style="overflow:hidden;"><div id="name_${k}" style="font-weight:600;font-size:15px;display:flex;align-items:center;"></div><div id="bio_${k}" style="font-size:12px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div></div></div><div id="unr_${k}" class="unread-badge hidden"></div>`;
+    document.getElementById("cList").appendChild(el);
+  }
+  drawAv(document.getElementById("av_" + k), name);
+  document.getElementById("name_" + k).innerHTML = `${name}${getBadgeHtml(name)} ${getStreakHtml(streak)}`;
+  document.getElementById("bio_" + k).textContent = p.bio || (p.handle ? p.handle : "Личный чат");
+  const badge = document.getElementById("unr_" + k);
+  if (unreadCount > 0) { badge.textContent = unreadCount; badge.classList.remove("hidden"); }
+  else { badge.classList.add("hidden"); }
+}
+
+function renderCommunitiesList(allCommMsgs) {
+  const me = currentUser.toLowerCase();
+  Object.values(groupsData || {}).forEach(g => {
+    if (!g || !g.id) return;
+    const members = Array.isArray(g.members) ? g.members : [g.owner?.toLowerCase()];
+    if (!members.includes(me) && (g.owner || "").toLowerCase() !== me) return;
+    const totalMsgs = allCommMsgs && allCommMsgs[g.id] ? Object.keys(allCommMsgs[g.id]).length : 0;
+    const unread = activeRoom?.id === g.id ? 0 : Math.max(0, totalMsgs - (seenCounts[g.id] || 0));
+    let el = document.getElementById("comm_" + g.id);
+    if (!el) {
+      el = document.createElement("div"); el.id = "comm_" + g.id; el.className = "c-item";
+      el.onclick = () => openRoom(g);
+      const icon = g.type === "channel" ? "📢" : "👥";
+      const tag = g.type === "channel" ? "КАНАЛ" : "ГРУППА";
+      el.innerHTML = `<div class="c-left"><div class="av" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">${icon}</div><div style="overflow:hidden;"><div style="font-weight:600;font-size:15px;">${g.title}<span class="badge-type">${tag}</span></div><div style="font-size:12px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.desc || "Нажмите, чтобы открыть"}</div></div></div><div id="unr_comm_${g.id}" class="unread-badge hidden"></div>`;
+      document.getElementById("cList").prepend(el);
+    }
+    const badge = document.getElementById("unr_comm_" + g.id);
+    if (unread > 0) { badge.textContent = unread; badge.classList.remove("hidden"); }
+    else { badge.classList.add("hidden"); }
+  });
+}
+
+async function searchAll() {
+  const inp = document.getElementById("sInp");
+  const hint = document.getElementById("sHint");
+  const t = inp.value.trim();
+  if (!t) return;
+  hint.textContent = "Поиск...";
+  try {
+    const foundComm = Object.values(groupsData || {}).find(g => g && g.title && g.title.toLowerCase().includes(t.toLowerCase()));
+    if (foundComm) {
+      hint.textContent = ""; inp.value = "";
+      const me = currentUser.toLowerCase();
+      const mems = Array.isArray(foundComm.members) ? [...foundComm.members] : [foundComm.owner.toLowerCase()];
+      if (!mems.includes(me)) {
+        mems.push(me);
+        await api(`communities/${foundComm.id}/members`, "PUT", mems);
+        foundComm.members = mems;
+      }
+      renderCommunitiesList();
+      openRoom(foundComm);
+      return;
+    }
+    const users = await api("users");
+    const foundUser = resolveUserByNickOrHandle(t, users);
+    if (!foundUser) { hint.textContent = "Пользователь или @id не найден"; return; }
+    if (foundUser.toLowerCase() === currentUser.toLowerCase()) { hint.textContent = "Это твой аккаунт"; return; }
+    const targetProf = profiles[foundUser.toLowerCase()] || {};
+    if (targetProf.hideSearch && currentUser.toLowerCase() !== "kirill") {
+      hint.textContent = "Пользователь скрыл профиль из поиска";
+      return;
+    }
+    hint.textContent = ""; inp.value = "";
+    addDmContact(foundUser);
+    const roomId = [currentUser.toLowerCase(), foundUser.toLowerCase()].sort().join("__");
+    openRoom({ type: "dm", id: roomId, title: foundUser });
+  } catch (e) { hint.textContent = "Ошибка поиска"; }
+}
+
+function updateInputPermissions() {
+  if (!activeRoom) return;
+  const inBar = document.getElementById("inputBar");
+  const roBar = document.getElementById("readonlyBar");
+  const me = currentUser.toLowerCase();
+  if (activeRoom.type === "channel") {
+    const isOwner = (activeRoom.owner || "").toLowerCase() === me;
+    inBar.style.display = isOwner ? "flex" : "none";
+    roBar.style.display = isOwner ? "none" : "block";
+    roBar.textContent = "📢 Это канал. Писать здесь может только создатель.";
+  } else if (activeRoom.type === "dm") {
+    const peerLow = activeRoom.title.toLowerCase();
+    const iBlocked = Boolean(blocksData?.[me]?.[peerLow]);
+    const heBlocked = Boolean(blocksData?.[peerLow]?.[me]);
+    const peerProf = profiles[peerLow] || {};
+    const hasHistory = Object.keys(renderedMsgs).length > 0;
+    if (iBlocked) {
+      inBar.style.display = "none";
+      roBar.style.display = "block";
+      roBar.innerHTML = '🚫 Вы заблокировали этого пользователя. <span style="color:var(--accent);cursor:pointer;" onclick="openRoomInfo()">Разблокировать</span>';
+    } else if (heBlocked) {
+      inBar.style.display = "none";
+      roBar.style.display = "block";
+      roBar.textContent = "🚫 Пользователь ограничил вам отправку сообщений.";
+    } else if (peerProf.onlyFriends && !hasHistory && me !== "kirill") {
+      inBar.style.display = "none";
+      roBar.style.display = "block";
+      roBar.textContent = "🔒 Пользователь запретил новые сообщения от незнакомцев.";
+    } else {
+      inBar.style.display = "flex";
+      roBar.style.display = "none";
+    }
+  } else {
+    inBar.style.display = "flex";
+    roBar.style.display = "none";
+  }
+}
+
+function openRoom(room) {
+  activeRoom = room; renderedMsgs = {};
+  document.getElementById("emBox").style.display = "none";
+  cancelReplyOrEdit();
+  document.getElementById("chatsView").style.display = "none";
+  document.getElementById("chatView").style.display = "flex";
+  document.getElementById("backBtn").style.display = "block";
+  document.getElementById("createGrpBtn").classList.add("hidden");
+  document.getElementById("clearChatBtn").classList.remove("hidden");
+  document.getElementById("themeBtn").classList.remove("hidden");
+  document.getElementById("pinBar").style.display = "none";
+  if (room.type === "dm") {
+    drawAv(document.getElementById("hAv"), room.title);
+    document.getElementById("hSub").textContent = "● В сети";
+    document.getElementById("hTitle").innerHTML = `${room.title}${getBadgeHtml(room.title)}`;
+  } else {
+    drawAv(document.getElementById("hAv"), "", room.type === "channel" ? "📢" : "👥");
+    document.getElementById("hSub").textContent = room.type === "channel" ? "Канал" : "Группа";
+    document.getElementById("hTitle").textContent = room.title;
+  }
+  document.getElementById("msgs").innerHTML = "";
+  updateInputPermissions();
+}
+
+function closeChat() {
+  activeRoom = null;
+  document.getElementById("emBox").style.display = "none";
+  cancelReplyOrEdit();
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("chatsView").style.display = "flex";
+  document.getElementById("backBtn").style.display = "none";
+  document.getElementById("createGrpBtn").classList.remove("hidden");
+  document.getElementById("clearChatBtn").classList.add("hidden");
+  document.getElementById("themeBtn").classList.add("hidden");
+  drawAv(document.getElementById("hAv"), currentUser);
+  const myHandle = profiles[currentUser?.toLowerCase()]?.handle || "Cheers Messenger";
+  document.getElementById("hTitle").innerHTML = `${currentUser}${getBadgeHtml(currentUser)}`;
+  document.getElementById("hSub").textContent = myHandle;
+}
+
+function getTime() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
+}
+
+// ================== ОТПРАВКА ==================
+async function sendPayload(extra) {
+  if (!activeRoom) return;
+  const payload = { sender: currentUser, time: getTime(), date: getLocalDateStr(0), ...extra };
+  await api(getDbMsgPath(), "POST", payload);
+}
+
+async function sendTxt() {
+  const inp = document.getElementById("mInp");
+  const txt = inp.value.trim();
+  if (!txt || !activeRoom) return;
+  if (editingKey) {
+    const k = editingKey;
+    cancelReplyOrEdit();
+    try {
+      await api(`${getDbMsgPath()}/${k}/text`, "PUT", txt);
+      await api(`${getDbMsgPath()}/${k}/edited`, "PUT", true);
+    } catch (e) { alert("Ошибка редактирования"); }
+    return;
+  }
+  const rep = replyState;
+  inp.value = ""; document.getElementById("emBox").style.display = "none"; cancelReplyOrEdit();
+  api(`typing/${activeRoom.id}/${currentUser.toLowerCase()}`, "DELETE").catch(() => {});
+  const extra = { text: txt };
+  if (rep) extra.replyTo = rep;
+  try { await sendPayload(extra); }
+  catch (e) { if (!inp.value) inp.value = txt; alert("Ошибка отправки"); }
+}
+
+function sendPhoto(e) {
+  const file = e.target.files[0];
+  if (!file || !activeRoom) return;
+  e.target.value = "";
+  compressImg(file, 600, 0.7, async b64 => {
+    try { await sendPayload({ image: b64 }); }
+    catch (err) { alert("Не удалось отправить фото"); }
+  });
+}
+
+async function toggleVoice() {
+  if (!activeRoom) return;
+  const btn = document.getElementById("micBtn");
+  if (!isRecordingAudio) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      mediaChunks = [];
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) mediaChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(mediaChunks, { type: "audio/webm" });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          try { await sendPayload({ audio: reader.result }); }
+          catch (err) { alert("Ошибка отправки ГС"); }
+        };
+        reader.readAsDataURL(blob);
+      };
+      mediaRecorder.start();
+      isRecordingAudio = true; btn.classList.add("rec-active"); btn.textContent = "⏹";
+    } catch (err) { alert("Нет доступа к микрофону! Нужен HTTPS (например, Netlify)."); }
+  } else {
+    mediaRecorder.stop(); isRecordingAudio = false; btn.classList.remove("rec-active"); btn.textContent = "🎤";
+  }
+}
+
+async function startVideoCircle() {
+  if (!activeRoom || isRecordingVideo) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 200 }, height: { ideal: 200 } },
+      audio: true
+    });
+    const vidEl = document.getElementById("recVideo");
+    vidEl.srcObject = stream;
+    showM("recOverlay");
+    const options = { videoBitsPerSecond: 120000, audioBitsPerSecond: 32000 };
+    mediaRecorder = MediaRecorder.isTypeSupported("video/webm")
+      ? new MediaRecorder(stream, options)
+      : new MediaRecorder(stream);
+    mediaChunks = [];
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) mediaChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      hideM("recOverlay");
+      if (mediaChunks.length === 0) return;
+      const blob = new Blob(mediaChunks, { type: "video/webm" });
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        try { await sendPayload({ video: reader.result }); }
+        catch (err) { alert("Не удалось отправить кружочек."); }
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRecorder.start(250);
+    isRecordingVideo = true;
+    vidAutoStop = setTimeout(() => { if (isRecordingVideo) stopVideoCircle(); }, 8000);
+  } catch (err) {
+    alert("Нет доступа к камере! Открой сайт по HTTPS (например, через Netlify).");
+  }
+}
+
+function stopVideoCircle() {
+  clearTimeout(vidAutoStop);
+  if (mediaRecorder && isRecordingVideo) { isRecordingVideo = false; mediaRecorder.stop(); }
+}
+function cancelVideoCircle() {
+  clearTimeout(vidAutoStop);
+  mediaChunks = [];
+  if (mediaRecorder && isRecordingVideo) { isRecordingVideo = false; mediaRecorder.stop(); }
+  hideM("recOverlay");
+}
+
+function formatLastSeen(ts, peerProf) {
+  if (peerProf?.hideOnline) return "был(а) недавно";
+  if (!ts) return "был(а) недавно";
+  if (Date.now() - ts < 12000) return "● В сети";
+  const d = new Date(ts);
+  const tm = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  return `был(а) в ${tm}`;
+}
+
+// ================== ФОНОВЫЙ ЦИКЛ ==================
+async function loop() {
+  if (!currentUser) return;
+  const me = currentUser.toLowerCase();
+  try {
+    if (!profiles[me]?.hideOnline) {
+      api(`presence/${me}`, "PUT", Date.now()).catch(() => {});
+    }
+    const [chats, profs, sts, comms, blks, pres, typ, pins, allCommMsgs] = await Promise.all([
+      api("private_chats"),
+      api("profiles"),
+      api("stories"),
+      api("communities"),
+      api("blocks"),
+      api("presence"),
+      api("typing"),
+      api("pinned"),
+      api("community_msgs")
+    ]);
+    if (profs) profiles = profs;
+    if (sts !== null) storiesData = sts;
+    if (comms !== null) groupsData = comms;
+    if (blks !== null) blocksData = blks;
+    if (pres !== null) presenceData = pres;
+    if (typ !== null) typingData = typ;
+    if (!activeRoom) {
+      drawAv(document.getElementById("hAv"), currentUser);
+      document.getElementById("hTitle").innerHTML = `${currentUser}${getBadgeHtml(currentUser)}`;
+      const myH = profiles[me]?.handle || ("@" + me);
+      document.getElementById("hSub").textContent = `${myH} • Cheers Messenger`;
+      renderStoriesBar();
+      renderCommunitiesList(allCommMsgs);
+    } else {
+      updateInputPermissions();
+    }
+    let playSound = false;
+    let hasAnyDm = false;
+    if (chats) {
+      for (let r of Object.keys(chats)) {
+        const pts = r.split("__");
+        if (pts.length === 2 && (pts[0] === me || pts[1] === me)) {
+          hasAnyDm = true;
+          const peerName = pts[0] === me ? pts[1] : pts[0];
+          const msgObj = chats[r] || {};
+          const count = Object.keys(msgObj).length;
+          const prevSeen = seenCounts[r] || 0;
+          const streak = calcDayStreak(msgObj);
+          if (activeRoom?.id === r) {
+            if (count > prevSeen) {
+              seenCounts[r] = count;
+              safeSet("seen_counts", JSON.stringify(seenCounts));
+            }
+            document.getElementById("hTitle").innerHTML = `${activeRoom.title}${getBadgeHtml(activeRoom.title)} ${getStreakHtml(streak)}`;
+            addDmContact(peerName, 0, streak);
+          } else {
+            const unread = Math.max(0, count - prevSeen);
+            if (unread > 0 && prevSeen > 0) playSound = true;
+            addDmContact(peerName, unread, streak);
+          }
+        }
+      }
+    }
+    const cList = document.getElementById("cList");
+    if (!hasAnyDm && cList.children.length === 0) {
+      cList.innerHTML = `<div class="empty-chat-card" style="margin-top:30px;"><div style="font-size:36px;margin-bottom:8px;">🥂</div><b>Добро пожаловать в Cheers!</b><p style="font-size:13px;color:var(--text-sub);margin-top:6px;">Введи ник или @id друга в поиске сверху, чтобы начать общение и зажечь огонёк 🔥</p></div>`;
+    } else if (hasAnyDm) {
+      const emptyCard = cList.querySelector(".empty-chat-card");
+      if (emptyCard) emptyCard.remove();
+    }
+    if (activeRoom) {
+      const roomTyp = typingData?.[activeRoom.id] || {};
+      const activeTypers = Object.entries(roomTyp)
+        .filter(([u, ts]) => u !== me && (Date.now() - ts < 4500))
+        .map(([u]) => u);
+      if (activeTypers.length > 0) {
+        document.getElementById("hSub").textContent = activeRoom.type === "dm"
+          ? "✍️ печатает..."
+          : `✍️ ${activeTypers.join(", ")} печатает...`;
+        document.getElementById("hSub").style.color = "var(--accent)";
+      } else {
+        document.getElementById("hSub").style.color = "var(--text-sub)";
+        if (activeRoom.type === "dm") {
+          const peerLow = activeRoom.title.toLowerCase();
+          document.getElementById("hSub").textContent = formatLastSeen(presenceData?.[peerLow], profiles[peerLow]);
+        } else {
+          document.getElementById("hSub").textContent = activeRoom.type === "channel" ? "Канал • Нажмите для инфо" : "Группа • Нажмите для инфо";
+        }
+      }
+      const pinObj = pins?.[activeRoom.id];
+      const pinBar = document.getElementById("pinBar");
+      if (pinObj && pinObj.text) {
+        pinBar.style.display = "flex";
+        document.getElementById("pinText").textContent = `📌 ${pinObj.sender}: ${pinObj.text}`;
+      } else {
+        pinBar.style.display = "none";
+      }
+      const msgs = activeRoom.type === "dm" ? (chats ? chats[activeRoom.id] : null) : (allCommMsgs ? allCommMsgs[activeRoom.id] : null);
+      const area = document.getElementById("msgs");
+      let added = false;
+      if (!msgs) {
+        area.innerHTML = `<div class="empty-chat-card"><div style="font-size:32px;margin-bottom:6px;">👋</div><b>Здесь пока пусто</b><p style="font-size:12px;color:var(--text-sub);margin-top:4px;">Напиши первое сообщение, чтобы начать серию дней 🔥</p></div>`;
+        renderedMsgs = {};
+      } else {
+        const emptyBox = area.querySelector(".empty-chat-card");
+        if (emptyBox) emptyBox.remove();
+        const totalNow = Object.keys(msgs).length;
+        if (totalNow > (seenCounts[activeRoom.id] || 0)) {
+          seenCounts[activeRoom.id] = totalNow;
+          safeSet("seen_counts", JSON.stringify(seenCounts));
+        }
+        for (let existingKey of Object.keys(renderedMsgs)) {
+          if (!msgs[existingKey]) {
+            const rEl = document.getElementById("row_" + existingKey);
+            if (rEl) rEl.remove();
+            delete renderedMsgs[existingKey];
+          }
+        }
+        const roomHidden = hiddenForMe[activeRoom.id] || {};
+        for (let [k, m] of Object.entries(msgs)) {
+          if (roomHidden[k]) continue;
+          if (!m || (!m.text && !m.image && !m.audio && !m.video)) continue;
+          const prevState = renderedMsgs[k];
+          const curReact = m.reaction || "";
+          const curTxt = m.text || "";
+          const stateSig = `${curReact}|${curTxt}|${m.edited ? "1" : "0"}`;
+          if (prevState === undefined) {
+            const isMe = (m.sender || "").toLowerCase() === me;
+            if (!isMe && Object.keys(renderedMsgs).length > 0) playSound = true;
+            const row = document.createElement("div");
+            row.id = "row_" + k;
+            row.className = "row " + (isMe ? "me" : "other");
+            if (activeRoom.type === "group" && !isMe) {
+              const sTag = document.createElement("div");
+              sTag.className = "sender-tag";
+              sTag.innerHTML = `${m.sender}${getBadgeHtml(m.sender)}`;
+              row.appendChild(sTag);
+            }
+            const wrap = document.createElement("div");
+            wrap.className = "bub-wrap";
+            wrap.onclick = () => openMsgActions(k, m);
+            if (m.image) {
+              const img = document.createElement("img");
+              img.src = m.image; img.className = "chat-img";
+              wrap.appendChild(img);
+            } else if (m.audio) {
+              const aud = document.createElement("audio");
+              aud.controls = true; aud.src = m.audio;
+              wrap.appendChild(aud);
+            } else if (m.video) {
+              const vid = document.createElement("video");
+              vid.src = m.video; vid.className = "circle-vid";
+              vid.loop = true; vid.playsInline = true; vid.autoplay = true; vid.muted = true;
+              vid.onclick = (ev) => { ev.stopPropagation(); vid.muted = !vid.muted; };
+              wrap.appendChild(vid);
+            } else {
+              const bub = document.createElement("div");
+              bub.className = "bub " + (isMe ? "b-me" : "b-other");
+              if (m.replyTo) {
+                const q = document.createElement("div");
+                q.className = "rep-quote"; q.textContent = m.replyTo;
+                bub.appendChild(q);
+              }
+              const tSpan = document.createElement("span");
+              tSpan.id = "txt_" + k;
+              tSpan.textContent = m.text + (m.edited ? " (изм.)" : "");
+              bub.appendChild(tSpan);
+              wrap.appendChild(bub);
+            }
+            row.appendChild(wrap);
+            const rBadge = document.createElement("div");
+            rBadge.id = "react_" + k;
+            rBadge.className = "react-badge" + (curReact ? "" : " hidden");
+            rBadge.textContent = curReact;
+            row.appendChild(rBadge);
+            const tm = document.createElement("div");
+            tm.className = "tm"; tm.textContent = m.time || "";
+            row.appendChild(tm);
+            area.appendChild(row);
+            renderedMsgs[k] = stateSig;
+            added = true;
+          } else if (prevState !== stateSig) {
+            const rb = document.getElementById("react_" + k);
+            if (rb) { rb.textContent = curReact; rb.classList.toggle("hidden", !curReact); }
+            const tEl = document.getElementById("txt_" + k);
+            if (tEl && m.text) tEl.textContent = m.text + (m.edited ? " (изм.)" : "");
+            renderedMsgs[k] = stateSig;
+          }
+        }
+      }
+      if (added) area.scrollTop = area.scrollHeight;
+    }
+    if (playSound) playNotifSound();
+  } catch (e) {
+    if (!activeRoom) document.getElementById("hSub").textContent = "● Слабый сигнал...";
+  }
+  timer = setTimeout(loop, 2000);
+}
+</script>
+</body>
+</html>
